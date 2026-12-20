@@ -1,0 +1,5 @@
+databaseDriver=com.mysql.cj.jdbc.Driver
+databaseURL=jdbc:mysql://localhost:3306/
+databaseName=jdbc_practice
+databaseUsername=YOUR_USERNAME
+databasePassword=YOUR_PASSWORD
