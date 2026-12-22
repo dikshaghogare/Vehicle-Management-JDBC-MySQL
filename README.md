@@ -18,6 +18,8 @@ The project uses a single MySQL table to store both Car and Bike details.
 - Delete vehicle records.
 - Store Car and Bike records in a single database table.
 - Use a separate DAO interface and database operation implementation.
+- Handle cases where a vehicle ID does not exist during search and update operations.
+- Properly close database resources such as Connection, Statement, PreparedStatement, and ResultSet.
 
 ## 🛠️ 3. Technologies Used
 
