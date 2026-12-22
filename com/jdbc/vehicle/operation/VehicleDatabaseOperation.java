@@ -61,7 +61,7 @@ public class VehicleDatabaseOperation implements VehicleDao {
 		}
 	}
 
-	public void openConnection() {
+	private void openConnection() {
 
 		readDatabaseFile();
 		if (databaseDriver == null) {
@@ -76,6 +76,23 @@ public class VehicleDatabaseOperation implements VehicleDao {
 		} catch (ClassNotFoundException e) {
 			System.out.println(e);
 		} catch (SQLException e) {
+			System.out.println(e);
+		}
+	}
+	
+	private void closeConnection() {
+		try {
+			if (resultSet != null)
+				resultSet.close();
+			if (preparedStatement != null)
+				preparedStatement.close();
+			if (statement != null)
+				statement.close();
+			if (connection != null)
+				connection.close();
+		} catch (SQLException e) {
+			System.out.println(e);
+		} catch (NullPointerException e) {
 			System.out.println(e);
 		}
 	}
@@ -142,146 +159,10 @@ public class VehicleDatabaseOperation implements VehicleDao {
 			}
 
 		} catch (SQLException e) {
-			e.printStackTrace();
+			System.out.println(e);
+		}finally {
+		    closeConnection();
 		}
-	}
-
-	@Override
-	public List<Vehicle> showAllVehicles() {
-
-		List<Vehicle> vehicleList = new ArrayList<>();
-
-		openConnection();
-
-		if (connection == null) {
-			System.out.println("Database Connection Failed!");
-			return vehicleList;
-		}
-
-		String query = "SELECT * FROM vehicles";
-
-		try {
-
-			preparedStatement = connection.prepareStatement(query);
-			resultSet = preparedStatement.executeQuery();
-
-			while (resultSet.next()) {
-
-				Vehicle vehicle = null;
-				String vehicleType = resultSet.getString("vehicle_type");
-
-				if (vehicleType.equalsIgnoreCase("Car")) {
-
-					Car car = new Car();
-
-					car.setVehicleId(resultSet.getInt("vehicle_id"));
-					car.setBrand(resultSet.getString("brand"));
-					car.setModel(resultSet.getString("model"));
-					car.setPrice(resultSet.getDouble("price"));
-					car.setColor(resultSet.getString("color"));
-
-					car.setNumberOfDoors(resultSet.getInt("number_of_doors"));
-					car.setTransmissionType(resultSet.getString("transmission_type"));
-					car.setFuelType(resultSet.getString("fuel_type"));
-
-					vehicle = car;
-
-				} else if (vehicleType.equalsIgnoreCase("Bike")) {
-
-					Bike bike = new Bike();
-
-					bike.setVehicleId(resultSet.getInt("vehicle_id"));
-					bike.setBrand(resultSet.getString("brand"));
-					bike.setModel(resultSet.getString("model"));
-					bike.setPrice(resultSet.getDouble("price"));
-					bike.setColor(resultSet.getString("color"));
-
-					bike.setEngineCapacity(resultSet.getInt("engine_capacity"));
-					bike.setBikeType(resultSet.getString("bike_type"));
-					bike.setFuelType(resultSet.getString("fuel_type"));
-
-					vehicle = bike;
-				}
-
-				if (vehicle != null) {
-					vehicleList.add(vehicle);
-				}
-			}
-
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-
-		return vehicleList;
-	}
-
-	@Override
-	public Vehicle searchVehicleById(int vehicleId) {
-
-		openConnection();
-		if (connection == null) {
-			System.out.println("Database Connection Failed!\n");
-			return null;
-		}
-
-		Vehicle vehicle = null;
-
-		String query = "SELECT * FROM vehicles WHERE vehicle_id = ?";
-
-		try {
-
-			preparedStatement = connection.prepareStatement(query);
-
-			preparedStatement.setInt(1, vehicleId);
-
-			resultSet = preparedStatement.executeQuery();
-
-			if (resultSet.next()) {
-
-				String vehicleType = resultSet.getString("vehicle_type");
-
-				if (vehicleType.equalsIgnoreCase("Car")) {
-
-					Car car = new Car();
-
-					car.setVehicleId(resultSet.getInt("vehicle_id"));
-					car.setBrand(resultSet.getString("brand"));
-					car.setModel(resultSet.getString("model"));
-					car.setPrice(resultSet.getDouble("price"));
-					car.setColor(resultSet.getString("color"));
-
-					car.setNumberOfDoors(resultSet.getInt("number_of_doors"));
-					car.setTransmissionType(resultSet.getString("transmission_type"));
-					car.setFuelType(resultSet.getString("fuel_type"));
-
-					vehicle = car;
-
-				} else if (vehicleType.equalsIgnoreCase("Bike")) {
-
-					Bike bike = new Bike();
-
-					bike.setVehicleId(resultSet.getInt("vehicle_id"));
-					bike.setBrand(resultSet.getString("brand"));
-					bike.setModel(resultSet.getString("model"));
-					bike.setPrice(resultSet.getDouble("price"));
-					bike.setColor(resultSet.getString("color"));
-
-					bike.setEngineCapacity(resultSet.getInt("engine_capacity"));
-					bike.setBikeType(resultSet.getString("bike_type"));
-					bike.setFuelType(resultSet.getString("fuel_type"));
-
-					vehicle = bike;
-				}
-
-			} else {
-				System.out.println("Vehicle Not Found!");
-			}
-
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-
-		return vehicle;
 	}
 
 	@Override
@@ -400,8 +281,10 @@ public class VehicleDatabaseOperation implements VehicleDao {
 	        }
 
 	    } catch (SQLException e) {
-	        e.printStackTrace();
-	    }
+			System.out.println(e);
+		}finally {
+		    closeConnection();
+		}
 	}
 
 	@Override
@@ -431,7 +314,146 @@ public class VehicleDatabaseOperation implements VehicleDao {
 	        }
 
 	    } catch (SQLException e) {
-	        e.printStackTrace();
-	    }
+			System.out.println(e);
+		}finally {
+		    closeConnection();
+		}
+	}
+	
+	@Override
+	public Vehicle showVehicleById(int vehicleId) {
+
+		openConnection();
+		if (connection == null) {
+			System.out.println("Database Connection Failed!\n");
+			return null;
+		}
+
+		Vehicle vehicle = null;
+
+		String query = "SELECT * FROM vehicles WHERE vehicle_id = ?";
+
+		try {
+
+			preparedStatement = connection.prepareStatement(query);
+
+			preparedStatement.setInt(1, vehicleId);
+
+			resultSet = preparedStatement.executeQuery();
+
+			if (resultSet.next()) {
+
+				String vehicleType = resultSet.getString("vehicle_type");
+
+				if (vehicleType.equalsIgnoreCase("Car")) {
+
+					Car car = new Car();
+
+					car.setVehicleId(resultSet.getInt("vehicle_id"));
+					car.setBrand(resultSet.getString("brand"));
+					car.setModel(resultSet.getString("model"));
+					car.setPrice(resultSet.getDouble("price"));
+					car.setColor(resultSet.getString("color"));
+
+					car.setNumberOfDoors(resultSet.getInt("number_of_doors"));
+					car.setTransmissionType(resultSet.getString("transmission_type"));
+					car.setFuelType(resultSet.getString("fuel_type"));
+
+					vehicle = car;
+
+				} else if (vehicleType.equalsIgnoreCase("Bike")) {
+
+					Bike bike = new Bike();
+
+					bike.setVehicleId(resultSet.getInt("vehicle_id"));
+					bike.setBrand(resultSet.getString("brand"));
+					bike.setModel(resultSet.getString("model"));
+					bike.setPrice(resultSet.getDouble("price"));
+					bike.setColor(resultSet.getString("color"));
+
+					bike.setEngineCapacity(resultSet.getInt("engine_capacity"));
+					bike.setBikeType(resultSet.getString("bike_type"));
+					bike.setFuelType(resultSet.getString("fuel_type"));
+
+					vehicle = bike;
+				}
+
+			} 
+		} catch (SQLException e) {
+			System.out.println(e);
+		}finally {
+		    closeConnection();
+		}
+
+		return vehicle;
+	}
+	
+	@Override
+	public List<Vehicle> showAllVehicles() {
+
+		List<Vehicle> vehicleList = new ArrayList<>();
+		openConnection();
+
+		if (connection == null) {
+			System.out.println("Database Connection Failed!");
+			return vehicleList;
+		}
+
+		String query = "SELECT * FROM vehicles";
+
+		try {
+
+			preparedStatement = connection.prepareStatement(query);
+			resultSet = preparedStatement.executeQuery();
+
+			while (resultSet.next()) {
+
+				Vehicle vehicle = null;
+				String vehicleType = resultSet.getString("vehicle_type");
+
+				if (vehicleType.equalsIgnoreCase("Car")) {
+
+					Car car = new Car();
+
+					car.setVehicleId(resultSet.getInt("vehicle_id"));
+					car.setBrand(resultSet.getString("brand"));
+					car.setModel(resultSet.getString("model"));
+					car.setPrice(resultSet.getDouble("price"));
+					car.setColor(resultSet.getString("color"));
+
+					car.setNumberOfDoors(resultSet.getInt("number_of_doors"));
+					car.setTransmissionType(resultSet.getString("transmission_type"));
+					car.setFuelType(resultSet.getString("fuel_type"));
+
+					vehicle = car;
+
+				} else if (vehicleType.equalsIgnoreCase("Bike")) {
+
+					Bike bike = new Bike();
+
+					bike.setVehicleId(resultSet.getInt("vehicle_id"));
+					bike.setBrand(resultSet.getString("brand"));
+					bike.setModel(resultSet.getString("model"));
+					bike.setPrice(resultSet.getDouble("price"));
+					bike.setColor(resultSet.getString("color"));
+
+					bike.setEngineCapacity(resultSet.getInt("engine_capacity"));
+					bike.setBikeType(resultSet.getString("bike_type"));
+					bike.setFuelType(resultSet.getString("fuel_type"));
+
+					vehicle = bike;
+				}
+
+				if (vehicle != null) {
+					vehicleList.add(vehicle);
+				}
+			}
+
+		} catch (SQLException e) {
+			System.out.println(e);
+		}finally {
+		    closeConnection();
+		}
+		return vehicleList;
 	}
 }

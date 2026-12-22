@@ -27,10 +27,10 @@ public class VehicleService {
 
             System.out.println("\n===== Vehicle Management System =====\n");
             System.out.println("1. Insert Vehicle");
-            System.out.println("2. Show All Vehicles");
-            System.out.println("3. Search Vehicle By ID");
-            System.out.println("4. Update Vehicle");
-            System.out.println("5. Delete Vehicle");
+            System.out.println("2. Update Vehicle");
+            System.out.println("3. Delete Vehicle");
+            System.out.println("4. Show Vehicle By ID");
+            System.out.println("5. Show All Vehicles");
             System.out.println("6. Exit");
             System.out.println();
             System.out.print("Enter Your Choice: ");
@@ -43,19 +43,19 @@ public class VehicleService {
                 break;
 
             case 2:
-                showAllVehicles();
+            	updateVehicleDetails();
                 break;
 
             case 3:
-                searchVehicleById();
+            	deleteVehicleDetails();
                 break;
 
             case 4:
-                updateVehicleDetails();
+            	showVehicleById();
                 break;
 
             case 5:
-                deleteVehicleDetails();
+            	showAllVehicles();
                 break;
 
             case 6:
@@ -71,10 +71,10 @@ public class VehicleService {
     }
 
     private void insertVehicleDetails() {
-
-        sc.nextLine();
-
+    	
         Vehicle vehicle = null;
+        
+        sc.nextLine();
 
         System.out.print("\nEnter Brand: ");
         String brand = sc.nextLine();
@@ -141,7 +141,6 @@ public class VehicleService {
             vehicle = bike;
 
         } else {
-
             System.out.println("Invalid Vehicle Type!");
             return;
         }
@@ -149,91 +148,17 @@ public class VehicleService {
         vehicleDao.insertVehicle(vehicle);
     }
     
-    private void showAllVehicles() {
-
-        List<Vehicle> vehicleList = vehicleDao.showAllVehicles();
-
-        if (vehicleList.isEmpty()) {
-            System.out.println("No Vehicles Found!");
-            return;
-        }
-
-        for (Vehicle vehicle : vehicleList) {
-
-            System.out.println("--------------------------");
-
-            if (vehicle instanceof Car) {
-
-                Car car = (Car) vehicle;
-
-                System.out.println("Vehicle Type: Car");
-                System.out.println("Vehicle ID: " + car.getVehicleId());
-                System.out.println("Brand: " + car.getBrand());
-                System.out.println("Model: " + car.getModel());
-                System.out.println("Price: " + car.getPrice());
-                System.out.println("Color: " + car.getColor());
-                System.out.println("Number Of Doors: " + car.getNumberOfDoors());
-                System.out.println("Transmission Type: " + car.getTransmissionType());
-                System.out.println("Fuel Type: " + car.getFuelType());
-
-            } else if (vehicle instanceof Bike) {
-
-                Bike bike = (Bike) vehicle;
-
-                System.out.println("Vehicle Type: Bike");
-                System.out.println("Vehicle ID: " + bike.getVehicleId());
-                System.out.println("Brand: " + bike.getBrand());
-                System.out.println("Model: " + bike.getModel());
-                System.out.println("Price: " + bike.getPrice());
-                System.out.println("Color: " + bike.getColor());
-                System.out.println("Engine Capacity: " + bike.getEngineCapacity());
-                System.out.println("Bike Type: " + bike.getBikeType());
-                System.out.println("Fuel Type: " + bike.getFuelType());
-            }
-        }
-    }
-    
-    private void searchVehicleById() {
-
-        System.out.print("Enter Vehicle ID: ");
-        int vehicleId = sc.nextInt();
-
-        Vehicle vehicle = vehicleDao.searchVehicleById(vehicleId);
-
-        System.out.println("===== Vehicle Details =====\n");
-
-        System.out.println("Vehicle ID: " + vehicle.getVehicleId());
-        System.out.println("Brand: " + vehicle.getBrand());
-        System.out.println("Model: " + vehicle.getModel());
-        System.out.println("Price: " + vehicle.getPrice());
-        System.out.println("Color: " + vehicle.getColor());
-
-        if (vehicle instanceof Car) {
-
-            Car car = (Car) vehicle;
-
-            System.out.println("Vehicle Type: Car");
-            System.out.println("Number Of Doors: " + car.getNumberOfDoors());
-            System.out.println("Transmission Type: " + car.getTransmissionType());
-            System.out.println("Fuel Type: " + car.getFuelType());
-
-        } else if (vehicle instanceof Bike) {
-
-            Bike bike = (Bike) vehicle;
-
-            System.out.println("Vehicle Type: Bike");
-            System.out.println("Engine Capacity: " + bike.getEngineCapacity());
-            System.out.println("Bike Type: " + bike.getBikeType());
-            System.out.println("Fuel Type: " + bike.getFuelType());
-        }
-    }
-    
     private void updateVehicleDetails() {
 
         System.out.print("Enter Vehicle ID: ");
         int vehicleId = sc.nextInt();
 
-        Vehicle vehicle = vehicleDao.searchVehicleById(vehicleId);
+        Vehicle vehicle = vehicleDao.showVehicleById(vehicleId);
+        
+        if (vehicle == null) {
+            System.out.println("\nVehicle Not Found!");
+            return;
+        }
 
         System.out.println("\n===== Update Vehicle =====\n");
         System.out.println("1. Update Brand");
@@ -334,4 +259,89 @@ public class VehicleService {
         int vehicleId = sc.nextInt();
         vehicleDao.deleteVehicle(vehicleId);
     }
+    
+    private void showVehicleById() {
+
+        System.out.print("Enter Vehicle ID: ");
+        int vehicleId = sc.nextInt();
+
+        Vehicle vehicle = vehicleDao.showVehicleById(vehicleId);
+        
+        if (vehicle == null) {
+            System.out.println("\nVehicle Not Found!");
+            return;
+        }
+
+        System.out.println("===== Vehicle Details =====\n");
+
+        System.out.println("Vehicle ID: " + vehicle.getVehicleId());
+        System.out.println("Brand: " + vehicle.getBrand());
+        System.out.println("Model: " + vehicle.getModel());
+        System.out.println("Price: " + vehicle.getPrice());
+        System.out.println("Color: " + vehicle.getColor());
+
+        if (vehicle instanceof Car) {
+
+            Car car = (Car) vehicle;
+
+            System.out.println("Vehicle Type: Car");
+            System.out.println("Number Of Doors: " + car.getNumberOfDoors());
+            System.out.println("Transmission Type: " + car.getTransmissionType());
+            System.out.println("Fuel Type: " + car.getFuelType());
+
+        } else if (vehicle instanceof Bike) {
+
+            Bike bike = (Bike) vehicle;
+
+            System.out.println("Vehicle Type: Bike");
+            System.out.println("Engine Capacity: " + bike.getEngineCapacity());
+            System.out.println("Bike Type: " + bike.getBikeType());
+            System.out.println("Fuel Type: " + bike.getFuelType());
+        }
+    }
+    
+    private void showAllVehicles() {
+
+        List<Vehicle> vehicleList = vehicleDao.showAllVehicles();
+
+        if (vehicleList.isEmpty()) {
+            System.out.println("No Vehicles Found!");
+            return;
+        }
+
+        for (Vehicle vehicle : vehicleList) {
+
+            System.out.println("--------------------------");
+
+            if (vehicle instanceof Car) {
+
+                Car car = (Car) vehicle;
+
+                System.out.println("Vehicle Type: Car");
+                System.out.println("Vehicle ID: " + car.getVehicleId());
+                System.out.println("Brand: " + car.getBrand());
+                System.out.println("Model: " + car.getModel());
+                System.out.println("Price: " + car.getPrice());
+                System.out.println("Color: " + car.getColor());
+                System.out.println("Number Of Doors: " + car.getNumberOfDoors());
+                System.out.println("Transmission Type: " + car.getTransmissionType());
+                System.out.println("Fuel Type: " + car.getFuelType());
+
+            } else if (vehicle instanceof Bike) {
+
+                Bike bike = (Bike) vehicle;
+
+                System.out.println("Vehicle Type: Bike");
+                System.out.println("Vehicle ID: " + bike.getVehicleId());
+                System.out.println("Brand: " + bike.getBrand());
+                System.out.println("Model: " + bike.getModel());
+                System.out.println("Price: " + bike.getPrice());
+                System.out.println("Color: " + bike.getColor());
+                System.out.println("Engine Capacity: " + bike.getEngineCapacity());
+                System.out.println("Bike Type: " + bike.getBikeType());
+                System.out.println("Fuel Type: " + bike.getFuelType());
+            }
+        }
+    }
+    
 }

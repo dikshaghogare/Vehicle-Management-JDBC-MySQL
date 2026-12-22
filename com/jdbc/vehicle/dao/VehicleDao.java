@@ -8,12 +8,11 @@ public interface VehicleDao {
 
     void insertVehicle(Vehicle vehicle);
 
-    List<Vehicle> showAllVehicles();
-
-    Vehicle searchVehicleById(int vehicleId);
-
     void updateVehicle(Vehicle vehicle, int choice);
 
     void deleteVehicle(int vehicleId);
+    
+    public Vehicle showVehicleById(int vehicleId);
 
+    List<Vehicle> showAllVehicles();
 }
